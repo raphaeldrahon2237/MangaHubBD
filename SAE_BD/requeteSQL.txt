@@ -1,0 +1,30 @@
+--Un utilisateur souhaite voir uniquement les mangas les mieux notés:
+SELECT titre FROM MangaHub.manga INNER JOIN Mangahub.commentaire ON code=codeManga WHERE avg(note)>8; 
+
+--On souhaite voir les administrateur ayant refusé la mise en ligne de commentaires
+SELECT nom, prenom FROM MangaHub.personnes INNER JOIN MangaHub.commentaire WHERE statut='refusé';
+
+--Visualiser les utilisateurs dont le compte est en attente
+SELECT nom, prenom, email FROM MangaHub.personnes WHERE statutCompte = 'en attente';
+
+--Visualiser tout les mangas en ordre
+SELECT titre, numeroTome, prix, edition FROM MangaHub.manga ORDER BY titre, numeroTome;
+
+--Un editeur souhaite les ventes de ses mangas durant les six premiers mois de 2024
+SELECT sum(montant) FROM MangaHub.commande INNER JOIN MangaHub.manga ON codeManga=code WHERE editeur='Glénat' AND date BETWEEN '2024-01-01' AND '2024-07-01';
+
+
+--Commentaires approuvé et le nom de l'utilisateur
+SELECT nom, prenom, contenu FROM MangaHub.commentaire INNER JOIN MangaHub.personnes ON id = idAuteurCom WHERE commentaire.statut = 'approuvé';
+
+--voir les notes moyennes de chaque manga
+SELECT titre, numeroTome, AVG(note) FROM MangaHub.commentaire INNER JOIN MangaHub.manga ON manga.code = commentaire.codeManga WHERE commentaire.statut='approuvé' GROUP BY titre, numeroTome ORDER BY AVG(note) DESC;
+
+--manga sans commentaire
+SELECT titre, numeroTome FROM MangaHub.manga INNER JOIN MangaHub.commentaire ON code = codeManga WHERE codeManga IS NULL;
+
+--nombre de commentaire par manga
+SELECT titre, COUNT(*) FROM MangaHub.commentaire INNER JOIN MangaHub.manga ON code=codeManga WHERE commentaire.statut = 'approuvé' GROUP BY titre ORDER BY COUNT(*) DESC;
+
+--visualiser une commande et les informations de l'acheteur
+SELECT nom, prenom, titre, numeroTome quantite, montant, commande.statut FROM MangaHub.commande INNER JOIN MangaHub.personnes ON id = idUtilisateur INNER JOIN MangaHub.manga ON code = codeManga;
